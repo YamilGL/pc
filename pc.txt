@@ -1,0 +1,753 @@
+
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    int N;
+    
+    while (cin >> N && N != 0) {
+        vector<string> cards(N);
+        vector<string> words(N);
+        
+        // Leer las cartas y las palabras
+        for (int i = 0; i < N; i++) {
+            cin >> cards[i] >> words[i];
+        }
+        
+        // Arreglo para almacenar el orden inicial de las cartas
+        vector<string> arrangement(N);
+        vector<bool> used(N, false);
+        
+        int pos = 0;
+        
+        // Para cada carta que necesitamos colocar
+        for (int i = 0; i < N; i++) {
+            int count = words[i].length();
+            int steps = 0;
+            
+            // Contar 'count' posiciones no usadas
+            while (steps < count) {
+                if (!used[pos]) {
+                    steps++;
+                }
+                if (steps < count) {
+                    pos = (pos + 1) % N;
+                }
+            }
+            
+            // Colocar la carta en esta posición
+            arrangement[pos] = cards[i];
+            used[pos] = true;
+            
+            // Mover a la siguiente posición no usada
+            pos = (pos + 1) % N;
+            while (pos < N && used[pos]) {
+                pos = (pos + 1) % N;
+            }
+        }
+        
+        // Imprimir el arreglo inicial
+        for (int i = 0; i < N; i++) {
+            if (i > 0) cout << " ";
+            cout << arrangement[i];
+        }
+        cout << endl;
+    }
+    
+    return 0;
+}
+
+////////////////////////////////////
+#include <iostream>
+#include <cmath>
+#include <algorithm>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+void increment(vector<vector<int>> &matrix, int size)
+{
+	for(int i = 0 ; i < size;i++)
+	{
+		for(int j = 0 ; j < size;j++)
+		{
+			matrix[i][j]+=1;
+			if(matrix[i][j] == 10)
+			{
+				matrix[i][j] = 0;
+			}
+		}
+	}
+}
+void decrement(vector<vector<int>> &matrix , int size)
+{
+	for(int i = 0 ; i < size;i++)
+	{
+		for(int j = 0 ; j < size;j++)
+		{
+			matrix[i][j]-=1;
+			if(matrix[i][j] == -1)
+			{
+				matrix[i][j] = 9;
+			}
+		}
+	}
+}
+void row_(vector<vector<int>> &matrix , int size, int a, int b)
+{
+	for(int j = 0 ; j < size;j++)
+	{
+		int aux;
+		aux = matrix[a][j];
+		matrix[a][j]= matrix[b][j];
+		matrix[b][j] = aux;
+	}
+}
+void col_(vector<vector<int>> &matrix , int size , int a, int b)
+{
+	for(int j = 0 ; j < size;j++)
+	{
+		int aux;
+		aux = matrix[j][a];
+		matrix[j][a]= matrix[j][b];
+		matrix[j][b] = aux;
+	}
+}
+
+void transpose(vector<vector<int>>& matrix, int size)
+{
+	vector<vector<int>> aux_matrix;
+	for(int i = 0 ; i < size;i++)
+	{
+		vector<int> temp;
+		
+		for(int j = 0 ; j < size;j++)
+		{
+			temp.push_back(matrix[j][i]);
+		}
+		aux_matrix.push_back(temp);
+	}
+	
+	matrix = aux_matrix;
+}
+
+int main() {
+		
+	vector<vector<vector<int>>> result;
+	int cases;
+	cin>>cases;
+	
+	while(cases--)
+	{
+		int matrix_size;
+		cin>>matrix_size;
+		
+	
+		vector<vector<int>> matrix;
+		for(int i = 0 ; i < matrix_size;i++)
+		{
+			vector<int> temp;
+			for(int j = 0 ; j < matrix_size;j++)
+			{
+					temp.push_back(0);
+			}
+			matrix.push_back(temp);
+		}
+		
+		for(int i = 0 ; i < matrix_size;i++)
+		{
+			string input;
+			cin >> input;
+			
+			
+			for(int m = 0; m <input.size();m++)
+			{
+				matrix[i][m] = (int)input[m]-48;
+				
+			}
+		}
+		
+		int num_changes;
+		cin >>num_changes;
+		
+		while(num_changes--)
+		{
+			string input;
+			cin>>input;
+			
+			
+			if(input == "row")
+			{
+				int a, b;
+				cin>>a>>b;
+				row_(matrix , matrix_size, a-1,b-1);
+				
+			}
+			else if( input == "col")
+			{
+				int a, b;
+				cin>>a>>b;
+				col_(matrix , matrix_size, a-1,b-1);
+			}
+			else if( input == "inc")
+			{
+				increment( matrix,matrix_size);
+			}
+			else if( input == "dec")
+			{
+				decrement( matrix,matrix_size);
+			}
+			else if( input == "transpose"){
+				transpose(matrix, matrix_size);
+			}
+			
+		}
+	
+		
+		result.push_back(matrix);
+	}
+	
+	for(int i = 0 ; i < result.size();i++)
+	{
+		cout<<"Case #"<< i+1<<endl;
+		for(int j = 0 ; j < result[i].size();j++)
+		{
+			for(int m = 0 ; m < result[i][j].size();m++)
+			{
+				cout<<result[i][j][m];
+			}
+			cout<<endl;
+			
+		}
+		cout<<endl;
+	}
+	return 0;
+}
+
+////////////////////////////////////
+
+
+
+#include <iostream>
+#include <string>
+#include <stack>
+using namespace std;
+
+int main() {
+    string line;
+    
+    while (getline(cin, line)) {
+        stack<char> st;
+        int position = 0;
+        bool error = false;
+        int errorPos = 0;
+        
+        int i = 0;
+        while (i < line.length() && !error) {
+            position++;
+            
+            // Verificar si es '(*'
+            if (i + 1 < line.length() && line[i] == '(' && line[i + 1] == '*') {
+                st.push('*');
+                i += 2;
+            }
+            // Verificar si es '*)'
+            else if (i + 1 < line.length() && line[i] == '*' && line[i + 1] == ')') {
+                if (st.empty() || st.top() != '*') {
+                    error = true;
+                    errorPos = position;
+                } else {
+                    st.pop();
+                }
+                i += 2;
+            }
+            // Paréntesis de apertura
+            else if (line[i] == '(') {
+                st.push('(');
+                i++;
+            }
+            else if (line[i] == '[') {
+                st.push('[');
+                i++;
+            }
+            else if (line[i] == '{') {
+                st.push('{');
+                i++;
+            }
+            else if (line[i] == '<') {
+                st.push('<');
+                i++;
+            }
+            // Paréntesis de cierre
+            else if (line[i] == ')') {
+                if (st.empty() || st.top() != '(') {
+                    error = true;
+                    errorPos = position;
+                } else {
+                    st.pop();
+                }
+                i++;
+            }
+            else if (line[i] == ']') {
+                if (st.empty() || st.top() != '[') {
+                    error = true;
+                    errorPos = position;
+                } else {
+                    st.pop();
+                }
+                i++;
+            }
+            else if (line[i] == '}') {
+                if (st.empty() || st.top() != '{') {
+                    error = true;
+                    errorPos = position;
+                } else {
+                    st.pop();
+                }
+                i++;
+            }
+            else if (line[i] == '>') {
+                if (st.empty() || st.top() != '<') {
+                    error = true;
+                    errorPos = position;
+                } else {
+                    st.pop();
+                }
+                i++;
+            }
+            // Cualquier otro caracter
+            else {
+                i++;
+            }
+        }
+        
+        // Si no hubo error durante el procesamiento, verificar si la pila está vacía
+        if (!error && !st.empty()) {
+            error = true;
+            errorPos = position;
+        }
+        
+        // Imprimir resultado
+        if (error) {
+            cout << "NO " << errorPos << endl;
+        } else {
+            cout << "YES" << endl;
+        }
+    }
+    
+    return 0;
+}
+
+
+
+
+
+/////////////////////////
+
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int T;
+    cin >> T;
+    
+    while (T--) {
+        int n, k;
+        cin >> n >> k;
+        
+        vector<string> names(n);
+        vector<int> freq(n);
+        vector<int> nextTime(n);
+        
+        // Leer las medicinas
+        for (int i = 0; i < n; i++) {
+            cin >> names[i] >> freq[i];
+            nextTime[i] = freq[i];
+        }
+        
+        // Generar los primeros k momentos
+        for (int i = 0; i < k; i++) {
+            // Encontrar el mínimo tiempo
+            int minTime = nextTime[0];
+            for (int j = 1; j < n; j++) {
+                if (nextTime[j] < minTime) {
+                    minTime = nextTime[j];
+                }
+            }
+            
+            // Imprimir todas las medicinas en ese tiempo (en orden de prioridad)
+            for (int j = 0; j < n; j++) {
+                if (nextTime[j] == minTime) {
+                    cout << minTime << " " << names[j] << endl;
+                    nextTime[j] += freq[j];
+                    i++;
+                }
+            }
+            i--; // Ajustar porque el for incrementa
+        }
+    }
+    
+    return 0;
+}
+
+////////////////
+#include <iostream>
+#include <string>
+#include <map>
+using namespace std;
+
+int main() {
+    int T;
+    cin >> T;
+    
+    for (int caso = 1; caso <= T; caso++) {
+        int N;
+        cin >> N;
+        
+        map<string, int> subjects;
+        
+        // Leer las materias y sus días
+        for (int i = 0; i < N; i++) {
+            string subject;
+            int days;
+            cin >> subject >> days;
+            subjects[subject] = days;
+        }
+        
+        int D;
+        cin >> D;
+        
+        string homework;
+        cin >> homework;
+        
+        cout << "Case " << caso << ": ";
+        
+        // Verificar si Sparrow conoce la materia
+        if (subjects.find(homework) == subjects.end()) {
+            cout << "Do your own homework!" << endl;
+        } else {
+            int daysNeeded = subjects[homework];
+            
+            if (daysNeeded <= D) {
+                cout << "Yesss" << endl;
+            } else if (daysNeeded <= D + 5) {
+                cout << "Late" << endl;
+            } else {
+                cout << "Do your own homework!" << endl;
+            }
+        }
+    }
+    
+    return 0;
+}
+
+
+/////////////////////
+
+
+
+
+
+#include <iostream>
+#include <deque>
+#include <set>
+using namespace std;
+
+int main() {
+    int P, C;
+    int caseNum = 1;
+    
+    while(cin >> P >> C && (P || C)) {
+        deque<int> queue;
+        set<int> inQueue;
+        
+        for(int i = 1; i <= P && i <= 100000; i++) {
+            queue.push_back(i);
+            inQueue.insert(i);
+        }
+        
+        int nextToAdd = (P <= 100000) ? P + 1 : 100001;
+        
+        cout << "Case " << caseNum++ << ":" << endl;
+        
+        for(int i = 0; i < C; i++) {
+            char command;
+            cin >> command;
+            
+            if(command == 'N') {
+
+                int processed = queue.front();
+                queue.pop_front();
+                cout << processed << endl;
+                
+                queue.push_back(processed);
+                
+            } else {
+     
+                int x;
+                cin >> x;
+                
+                if(inQueue.count(x)) {
+                    for(auto it = queue.begin(); it != queue.end(); it++) {
+                        if(*it == x) {
+                            queue.erase(it);
+                            break;
+                        }
+                    }
+                } else {
+
+                    inQueue.insert(x);
+                }
+
+                queue.push_front(x);
+            }
+        }
+    }
+    
+    return 0;
+}
+
+
+///////////////////////////
+
+
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+const int MAXN = 20005;
+int parent[MAXN];
+int dist[MAXN]; 
+
+
+int find(int x) {
+    if (parent[x] == x) {
+        return x;
+    }
+    int root = find(parent[x]);
+    dist[x] += dist[parent[x]]; 
+    parent[x] = root; 
+    return root;
+}
+
+int main() {
+    int T;
+    cin >> T;
+    
+    while (T--) {
+        int N;
+        cin >> N;
+        
+
+        for (int i = 1; i <= N; i++) {
+            parent[i] = i;
+            dist[i] = 0;
+        }
+        
+        char command;
+        while (cin >> command && command != 'O') {
+            if (command == 'E') {
+                int I;
+                cin >> I;
+                find(I); 
+                cout << dist[I] << endl;
+            } else if (command == 'I') {
+                int I, J;
+                cin >> I >> J;
+                
+        
+                int rootI = find(I);
+                int rootJ = find(J);
+                
+
+                parent[rootI] = J;
+                dist[rootI] = abs(I - J) % 1000;
+            }
+        }
+    }
+    
+    return 0;
+}
+
+
+////////////////////////////////////
+
+
+#include <iostream>
+#include <algorithm>
+#include <vector>
+using namespace std;
+
+int main() {
+    int T;
+    cin >> T;
+    
+    for (int caseNum = 1; caseNum <= T; caseNum++) {
+        int N, K;
+        cin >> N >> K;
+        
+        vector<long long> X(N), Y(N);
+        vector<long long> profit(N);
+        
+        for (int i = 0; i < N; i++) {
+            cin >> X[i];
+        }
+        
+        for (int i = 0; i < N; i++) {
+            cin >> Y[i];
+        }
+        
+        for (int i = 0; i < N; i++) {
+            profit[i] = Y[i] - X[i];
+        }
+        
+    
+        sort(profit.begin(), profit.end());
+        
+
+        long long totalProfit = 0;
+        int rejected = 0;
+        
+        for (int i = 0; i < N; i++) {
+            if (profit[i] < 0 && rejected < K) {
+
+                rejected++;
+            } else {
+
+                totalProfit += profit[i];
+            }
+        }
+        
+        cout << "Case " << caseNum << ": ";
+        if (totalProfit <= 0) {
+            cout << "No Profit" << endl;
+        } else {
+            cout << totalProfit << endl;
+        }
+    }
+    
+    return 0;
+}
+
+
+
+////////////////////////////////
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+
+using namespace std;
+
+
+int countDivisors(int n) {
+    int count = 0;
+    for (int i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i * i == n) {
+                count++; 
+            } else {
+                count += 2; 
+            }
+        }
+    }
+    return count;
+}
+
+int main() {
+
+    vector<int> sequence;
+    sequence.push_back(1);
+    
+    int current = 1;
+    while (current <= 1000000) {
+        int divisors = countDivisors(current);
+        current = current + divisors;
+        if (current <= 1000000) {
+            sequence.push_back(current);
+        }
+    }
+    
+    int T;
+    cin >> T;
+    
+    for (int caseNum = 1; caseNum <= T; caseNum++) {
+        int A, B;
+        cin >> A >> B;
+ 
+        int count = upper_bound(sequence.begin(), sequence.end(), B) - 
+                    lower_bound(sequence.begin(), sequence.end(), A);
+        
+        cout << "Case " << caseNum << ": " << count << endl;
+    }
+    
+    return 0;
+}
+
+//////////////////////////////////////////////////
+
+#include <iostream>
+#include <string>
+#include <set>
+using namespace std;
+
+int main() {
+    int t;
+    cin >> t;
+    
+    while (t--) {
+        int n;
+        cin >> n;
+        
+        int cuts = 0;
+        set<char> common; // Letras comunes en el segmento actual
+        bool firstInSegment = true;
+        
+        for (int i = 0; i < n; i++) {
+            string baseSet;
+            cin >> baseSet;
+            
+            if (firstInSegment) {
+                // Iniciar nuevo segmento con todas las letras del primer base set
+                common.clear();
+                for (char c : baseSet) {
+                    common.insert(c);
+                }
+                firstInSegment = false;
+            } else {
+                // Calcular intersección con el base set actual
+                set<char> newCommon;
+                for (char c : baseSet) {
+                    if (common.count(c)) {
+                        newCommon.insert(c);
+                    }
+                }
+                
+                if (newCommon.empty()) {
+                    // No hay letras en común, hacer un corte
+                    cuts++;
+                    // Empezar nuevo segmento
+                    common.clear();
+                    for (char c : baseSet) {
+                        common.insert(c);
+                    }
+                } else {
+                    // Actualizar las letras comunes
+                    common = newCommon;
+                }
+            }
+        }
+        
+        cout << cuts << endl;
+    }
+    
+    return 0;
+}
